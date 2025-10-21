@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YBLGA - 로그인</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 50px 40px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo h1 {
+            font-size: 48px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .logo p {
+            color: #666;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .password-section {
+            margin-bottom: 30px;
+        }
+
+        .login-section {
+            display: none;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .message {
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .message.error {
+            background: #fee;
+            color: #c00;
+            border: 2px solid #fcc;
+        }
+
+        .message.success {
+            background: #efe;
+            color: #0a0;
+            border: 2px solid #cfc;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #999;
+            font-size: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 40px 25px;
+            }
+
+            .logo h1 {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>YBLGA</h1>
+            <p>갤러리</p>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <!-- 비밀번호 입력 섹션 -->
+        <div class="password-section" id="passwordSection">
+            <div class="input-group">
+                <label>입장 비밀번호</label>
+                <input type="password" id="entryPassword" placeholder="비밀번호를 입력하세요" maxlength="4">
+            </div>
+            <button class="btn btn-primary" onclick="checkPassword()">입장하기</button>
+        </div>
+
+        <!-- 로그인 섹션 -->
+        <div class="login-section" id="loginSection">
+            <div class="input-group">
+                <label>아이디</label>
+                <input type="text" id="username" placeholder="아이디를 입력하세요">
+            </div>
+            <div class="input-group">
+                <label>비밀번호</label>
+                <input type="password" id="password" placeholder="비밀번호를 입력하세요">
+            </div>
+            <button class="btn btn-primary" onclick="login()">로그인</button>
+            <button class="btn btn-secondary" onclick="goToRegister()">회원가입</button>
+        </div>
+
+        <div class="footer">
+            © 2025 YBLGA Gallery. All rights reserved.
+        </div>
+    </div>
+
+    <script>
+        // 자동으로 현재 호스트의 API 엔드포인트 사용
+        const API_URL = window.location.origin;
+
+        function showMessage(text, type) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = `message ${type}`;
+            messageEl.style.display = 'block';
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 3000);
+        }
+
+        async function checkPassword() {
+            const password = document.getElementById('entryPassword').value;
+            
+            if (!password) {
+                showMessage('비밀번호를 입력하세요.', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/check-password`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
+                });
+
+                if (!res.ok) {
+                    throw new Error(`서버 오류: ${res.status}`);
+                }
+
+                const data = await res.json();
+
+                if (data.success) {
+                    document.getElementById('passwordSection').style.display = 'none';
+                    document.getElementById('loginSection').style.display = 'block';
+                    showMessage('입장이 허가되었습니다!', 'success');
+                } else {
+                    showMessage('비밀번호가 틀렸습니다.', 'error');
+                }
+            } catch (error) {
+                showMessage('서버 연결 실패: API 엔드포인트를 확인하세요', 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                showMessage('모든 필드를 입력하세요.', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (!res.ok) {
+                    throw new Error(`서버 오류: ${res.status}`);
+                }
+
+                const data = await res.json();
+
+                if (data.success) {
+                    sessionStorage.setItem('user', JSON.stringify(data.user));
+                    showMessage('로그인 성공!', 'success');
+                    setTimeout(() => {
+                        if (data.user.isAdmin) {
+                            window.location.href = '/admin.html';
+                        } else {
+                            window.location.href = '/community.html';
+                        }
+                    }, 1000);
+                } else {
+                    showMessage(data.message || '로그인 실패', 'error');
+                }
+            } catch (error) {
+                showMessage('서버 연결 실패: API 엔드포인트를 확인하세요', 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        function goToRegister() {
+            window.location.href = '/register.html';
+        }
+
+        // Enter 키 이벤트
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('entryPassword').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') checkPassword();
+            });
+
+            document.getElementById('password').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') login();
+            });
+        });
+    </script>
+</body>
+</html>
